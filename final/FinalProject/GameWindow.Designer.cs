@@ -30,7 +30,9 @@ partial class GameWindow
     {
         components = new System.ComponentModel.Container();
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(800, 800);
+        ClientSize = new Size(800, 700);
+        BackColor = Color.FromArgb(13, 24, 33);
+        MaximizeBox = false;
         Text = "Overload";
     }
 

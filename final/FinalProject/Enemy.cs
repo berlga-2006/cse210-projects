@@ -31,7 +31,7 @@ public class Enemy
         _yPos += _yVel;
     }
 
-    public void DetectCollision(float playerXPos, float playerYPos, int playerSize)
+    public bool DetectCollision(float playerXPos, float playerYPos, int playerSize)
     {
         // returns true if the player's hitbox is in an enemy's hitbox, false if not.
         return playerXPos + playerSize >= _xPos &&
