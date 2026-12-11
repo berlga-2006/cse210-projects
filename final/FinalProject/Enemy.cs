@@ -1,5 +1,7 @@
 
 
+using FinalProject;
+
 public class Enemy
 {
     protected float _xPos;
@@ -8,27 +10,62 @@ public class Enemy
     protected float _yVel;
     protected Color _color;
     protected int _size;
+    protected GameWindow? _gameWindow;
 
-    public Enemy(float xPos, float yPos, float speed, double direction, Color color, int size) 
+    public Enemy(float xPos, float yPos, float speed, double direction, Color color, int size, GameWindow gameWindow) 
     {
         _xPos = xPos;
         _yPos = yPos;
         _color = color;
         _size = size;
+        double directionInRadians = direction * Math.PI / 180;
+        _xVel = (float)Math.Sin(directionInRadians) * speed;
+        _yVel = (float)Math.Cos(directionInRadians) * speed;
+        _gameWindow = gameWindow;
     }
 
-    public Enemy(float xPos, float yPos, Color color, int size) 
+    public Enemy(float xPos, float yPos, Color color, int size, GameWindow gameWindow) 
     {
         _xPos = xPos;
         _yPos = yPos;
         _color = color;
         _size = size;
+        _gameWindow = gameWindow;
     }
 
-    public virtual void Move()
+    public virtual void Move(Size clientSize, int hudHeight, Player player)
     {
-        _xPos += _xVel;
-        _yPos += _yVel;
+        // Move the enemy, if they would move off-screen, bounce.
+        if (_xPos + _xVel < 0 && _xVel < 0)
+        {
+            _xPos = 0;
+            _xVel *= -1;
+        }
+        else if (_xPos + _xVel > clientSize.Width - _size && _xVel > 0)
+        {
+            _xPos = clientSize.Width - _size;
+            _xVel *= -1;
+        }
+        else
+        {
+            _xPos += _xVel;
+        }
+        
+        if (_yPos + _yVel < hudHeight && _yVel < 0)
+        {
+            _yPos = hudHeight;
+            _yVel *= -1;
+        }
+        else if (_yPos + _yVel > clientSize.Height - _size && _yVel > 0)
+        {
+            _yPos = clientSize.Height - _size;
+            _yVel *= -1;
+        }
+        else
+        {
+            _yPos += _yVel;
+        }
+        LeaveTrail();
     }
 
     public bool DetectCollision(float playerXPos, float playerYPos, int playerSize)
@@ -40,8 +77,28 @@ public class Enemy
             playerYPos <= _yPos + _size;
     }
 
-    public void LeaveTrail()
+    protected void LeaveTrail()
     {
-        
+        Trail newTrail = new Trail(_xPos, _yPos, _size, _color, 20);
+        if (_gameWindow != null)
+        {
+            _gameWindow.GetTrailList().Add(newTrail);
+        }     
+    }
+
+    public void Draw(object? sender, PaintEventArgs e)
+    {
+        using (SolidBrush myBrush = new SolidBrush(_color))
+        {
+            e.Graphics.FillRectangle(myBrush, _xPos, _yPos, _size, _size);
+        }
+    }
+
+    public bool offScreen(Size clientSize, int hudHeight)
+    {
+        return _xPos - _size < 0 ||
+            _xPos > clientSize.Width ||
+            _yPos - _size < hudHeight ||
+            _yPos > clientSize.Height;
     }
 }

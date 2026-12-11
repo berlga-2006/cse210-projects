@@ -41,7 +41,7 @@ public class Menu
         _startButton.BackColor = StartButtonColor;
         _startButton.Text = "Start Game";
         _startButton.Location = new Point((form.ClientSize.Width - _startButton.Width) / 2, 250);
-        _startButton.Click += StartGame;
+        _startButton.Click += form.StartGame;
         
 
         // Initialize Exit Button
@@ -67,6 +67,7 @@ public class Menu
         {
             button.Visible = true;
         }
+        _title.Visible = true;
     }
 
     public void HideMenu()
@@ -75,11 +76,7 @@ public class Menu
         {
             button.Visible = false;
         }
-    }
-
-    public void StartGame(object? sender, EventArgs e)
-    {
-        
+        _title.Visible = false;
     }
 
     public void ExitGame(object? sender, EventArgs e)
